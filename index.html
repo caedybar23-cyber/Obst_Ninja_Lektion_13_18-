@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Obst-Ninja · 20 Fragen · Lektion 13–18 · Zwei Teams</title>
+<style>
+:root{
+  --ink:#fffaf0; --muted:#d8e6d7; --glass:rgba(7,24,17,.72);
+  --blue:#47b7ff; --blue2:#166bb0; --red:#ff6d6d; --red2:#b52d3a;
+  --gold:#ffd76b; --green:#63e07d; --danger:#ff5868;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#06150d;color:var(--ink);font-family:Inter,ui-rounded,"Trebuchet MS",system-ui,sans-serif;overflow-x:hidden}
+button,select{font:inherit}
+button{cursor:pointer}
+body{
+  background:
+    radial-gradient(circle at 20% 10%,rgba(39,119,62,.32),transparent 25%),
+    radial-gradient(circle at 90% 15%,rgba(69,137,73,.22),transparent 24%),
+    linear-gradient(180deg,#0b2917 0%,#082116 28%,#06140d 100%);
+}
+body::before,body::after{
+  content:"";position:fixed;inset:-8vh -8vw;pointer-events:none;z-index:0;opacity:.28;
+  background:
+    radial-gradient(ellipse at 5% 30%,#2c7a37 0 8%,transparent 9%),
+    radial-gradient(ellipse at 15% 55%,#1f6b2e 0 10%,transparent 11%),
+    radial-gradient(ellipse at 95% 35%,#2e7f3c 0 9%,transparent 10%),
+    radial-gradient(ellipse at 84% 68%,#225f32 0 11%,transparent 12%);
+  transform:rotate(-4deg) scale(1.08)
+}
+body::after{transform:rotate(7deg) scale(1.13);filter:blur(2px);opacity:.16}
+.app{position:relative;z-index:1;min-height:100vh;display:grid;grid-template-rows:auto auto 1fr auto;gap:10px;padding:12px;max-width:1500px;margin:auto}
+.topbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
+.teamCard{display:flex;align-items:center;gap:12px;background:var(--glass);border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(12px);border-radius:22px;padding:10px 14px;box-shadow:0 10px 35px rgba(0,0,0,.22)}
+.teamCard.right{justify-content:flex-end;text-align:right}
+.teamCard.blue.active{box-shadow:0 0 0 3px rgba(71,183,255,.42),0 10px 35px rgba(0,0,0,.22)}
+.teamCard.red.active{box-shadow:0 0 0 3px rgba(255,109,109,.42),0 10px 35px rgba(0,0,0,.22)}
+.teamIcon{font-size:34px;filter:drop-shadow(0 4px 7px rgba(0,0,0,.35))}.teamName{font-weight:950;letter-spacing:.02em}.score{font-size:36px;font-weight:1000;line-height:1}.blue .score{color:#8dd4ff}.red .score{color:#ff9999}
+.centerLogo{text-align:center}.centerLogo b{display:block;font-size:clamp(18px,2vw,28px);letter-spacing:.02em}.centerLogo small{display:block;color:#c3d8c8;font-weight:800;margin-top:2px}
+.questionPanel{position:relative;background:rgba(4,15,10,.76);border:1px solid rgba(255,255,255,.14);border-radius:26px;padding:14px 18px;text-align:center;box-shadow:0 12px 36px rgba(0,0,0,.25);overflow:hidden}
+.questionMeta{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}.pill{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.09);border-radius:999px;padding:5px 9px;font-size:12px;font-weight:900}.question{font-size:clamp(24px,3.2vw,46px);line-height:1.15;font-weight:1000;text-shadow:0 3px 0 rgba(0,0,0,.45);min-height:1.25em}.question.wordgroup{font-size:clamp(19px,2.35vw,34px);line-height:1.3;overflow-wrap:anywhere}.feedback{min-height:24px;margin-top:7px;font-weight:900;color:#ffe29b}.helpText{color:#d6efd9;font-size:13px;margin-top:4px;min-height:18px}
+.stage{position:relative;min-height:520px;height:min(66vh,720px);border-radius:30px;overflow:hidden;border:1px solid rgba(255,255,255,.13);background:
+  radial-gradient(circle at 50% 92%,rgba(46,111,51,.45),transparent 28%),
+  linear-gradient(180deg,rgba(1,10,7,.18),rgba(3,18,11,.68));
+  box-shadow:inset 0 -50px 80px rgba(0,0,0,.24),0 18px 45px rgba(0,0,0,.28);touch-action:none
+}
+.stage::before{content:"";position:absolute;left:0;right:0;bottom:0;height:23%;background:linear-gradient(180deg,transparent,rgba(18,63,31,.85));clip-path:polygon(0 45%,6% 18%,13% 55%,21% 10%,29% 58%,37% 24%,45% 65%,55% 15%,62% 58%,71% 22%,78% 63%,88% 17%,100% 50%,100% 100%,0 100%)}
+.stage::after{content:"🍃   🌿   🍃   🌿   🍃   🌿   🍃   🌿";position:absolute;bottom:-8px;left:-2%;right:-2%;font-size:58px;letter-spacing:2.6vw;opacity:.55;white-space:nowrap;filter:blur(.2px);pointer-events:none}
+.fruitSlot{position:absolute;width:clamp(120px,14vw,190px);height:clamp(120px,14vw,190px);display:grid;place-items:center;transform:translate(-50%,-50%);animation:drift var(--dur,4.6s) ease-in-out infinite alternate;animation-delay:var(--delay,0s);z-index:4}
+@keyframes drift{0%{translate:var(--dx1,-10px) var(--dy1,5px);rotate:var(--r1,-4deg)}100%{translate:var(--dx2,12px) var(--dy2,-20px);rotate:var(--r2,5deg)}}
+.fruit{position:relative;border:0;background:transparent;color:white;width:100%;height:100%;border-radius:50%;display:grid;place-items:center;transition:transform .12s,filter .15s,opacity .2s;user-select:none;-webkit-user-select:none;touch-action:manipulation;filter:drop-shadow(0 14px 15px rgba(0,0,0,.33))}
+.fruit:hover{transform:scale(1.08)}.fruit:active{transform:scale(.96)}
+.fruitEmoji{font-size:clamp(78px,9vw,128px);line-height:1;position:absolute;inset:0;display:grid;place-items:center;text-shadow:0 9px 12px rgba(0,0,0,.24)}
+.answerLabel{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);width:82%;padding:7px 7px;border-radius:15px;background:rgba(7,17,10,.76);border:2px solid rgba(255,255,255,.72);font-size:clamp(15px,1.6vw,22px);font-weight:1000;line-height:1.08;text-align:center;text-shadow:0 2px 2px #000;box-shadow:0 4px 12px rgba(0,0,0,.28)}
+.fruitName{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);padding:4px 8px;border-radius:999px;background:rgba(3,13,8,.72);border:1px solid rgba(255,255,255,.26);font-size:11px;font-weight:900;white-space:nowrap;color:#edf9ea}
+.indexTag{position:absolute;top:4px;left:50%;transform:translateX(-50%);width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:#fff;color:#16321d;font-weight:1000;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.fruit.disabled{pointer-events:none}.fruit.cut{animation:cutAway .48s ease-out forwards}.fruit.wrong{animation:wrongPop .42s ease-out forwards;filter:saturate(.4) drop-shadow(0 12px 12px rgba(0,0,0,.2))}.fruit.helped{animation:helpPop .35s ease-out forwards}
+@keyframes cutAway{0%{transform:scale(1) rotate(0);opacity:1}35%{transform:scale(1.22) rotate(-8deg)}100%{transform:translateY(120px) rotate(32deg) scale(.45);opacity:0}}
+@keyframes wrongPop{0%{transform:scale(1)}35%{transform:scale(.85) rotate(8deg)}100%{transform:translateY(100px) rotate(-24deg) scale(.35);opacity:0}}
+@keyframes helpPop{to{transform:scale(.2);opacity:0}}
+.slash{position:fixed;height:7px;border-radius:999px;pointer-events:none;z-index:1000;transform-origin:left center;opacity:.95;filter:drop-shadow(0 0 7px currentColor);animation:slashFade .36s ease-out forwards}.slash::after{content:"";position:absolute;inset:-5px 0;background:inherit;filter:blur(7px);opacity:.45;border-radius:inherit}
+@keyframes slashFade{from{opacity:1}to{opacity:0;transform:scaleX(1.18)}}
+.splat{position:fixed;width:12px;height:12px;border-radius:50%;pointer-events:none;z-index:999;animation:splat .65s ease-out forwards;box-shadow:0 0 8px rgba(255,255,255,.28)}
+@keyframes splat{to{transform:translate(var(--sx),var(--sy)) scale(.1);opacity:0}}
+.controls{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:4px}.btn,.select{border:1px solid rgba(255,255,255,.16);background:rgba(12,34,22,.86);color:white;border-radius:14px;padding:9px 12px;font-weight:900}.btn:hover{background:rgba(24,56,38,.95)}.btn.primary{background:linear-gradient(180deg,#3ca9ef,#176da9)}.btn.help{background:linear-gradient(180deg,#f7c94e,#c88c1d);color:#1d1708}.btn.music.on{box-shadow:0 0 0 2px rgba(99,224,125,.4);color:#b8ffc5}.select{padding-right:30px}.teamSelect{border-width:2px}.teamSelect.blue{border-color:#4dbbff}.teamSelect.red{border-color:#ff7777}
+.swordDock{position:absolute;bottom:14px;z-index:8;display:grid;gap:6px}.swordDock.left{left:14px}.swordDock.right{right:14px}.swordBtn{width:74px;height:74px;border-radius:50%;border:3px solid rgba(255,255,255,.82);font-size:35px;display:grid;place-items:center;box-shadow:0 12px 22px rgba(0,0,0,.3);transition:.15s}.swordBtn.blue{background:linear-gradient(145deg,#49c1ff,#14558f)}.swordBtn.red{background:linear-gradient(145deg,#ff7676,#9b2534)}.swordBtn.active{transform:scale(1.1);box-shadow:0 0 0 5px rgba(255,255,255,.2),0 12px 22px rgba(0,0,0,.3)}.dockLabel{font-size:11px;text-align:center;font-weight:1000;text-shadow:0 2px 2px #000}
+.startOverlay{position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:linear-gradient(180deg,rgba(3,15,8,.48),rgba(2,10,6,.9));backdrop-filter:blur(6px)}.startCard{max-width:640px;margin:20px;padding:26px;border-radius:28px;background:rgba(8,28,17,.9);border:1px solid rgba(255,255,255,.17);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.45)}.startCard h1{font-size:clamp(32px,5vw,58px);margin:0 0 8px}.startCard p{color:#d7e8d8;line-height:1.55}.bigStart{border:0;border-radius:18px;padding:13px 24px;background:linear-gradient(180deg,#f7cf57,#d69622);color:#1a1608;font-size:20px;font-weight:1000;box-shadow:0 9px 0 #8f5d15}.bigStart:active{transform:translateY(5px);box-shadow:0 4px 0 #8f5d15}
+.roundEnd{position:absolute;inset:0;z-index:19;display:none;place-items:center;background:rgba(3,13,8,.82);backdrop-filter:blur(5px)}.roundEnd.show{display:grid}.winner{font-size:clamp(28px,5vw,60px);font-weight:1000}.mini{font-size:12px;color:#c9dbc9}.hidden{display:none!important}
+@media(max-width:820px){.topbar{grid-template-columns:1fr 1fr}.centerLogo{grid-column:1/-1;grid-row:1}.teamCard{grid-row:2}.stage{min-height:500px}.fruitSlot{width:135px;height:135px}.swordBtn{width:62px;height:62px}.question{font-size:clamp(22px,6vw,34px)}}
+@media(max-width:520px){.app{padding:8px}.teamCard{padding:8px 10px}.teamIcon{font-size:26px}.score{font-size:30px}.stage{height:64vh;min-height:480px}.fruitSlot{width:118px;height:118px}.answerLabel{font-size:14px}.fruitName{font-size:9px}.controls{gap:5px}.btn,.select{padding:8px 9px;font-size:12px}}
+
+
+/* v2 · Heller Unterrichtsmodus: weißer Hintergrund + klarere Kontraste */
+:root{
+  --ink:#172033; --muted:#607086; --glass:#ffffff;
+  --gold:#9a6500; --green:#17824b; --danger:#c62828;
+}
+html,body{background:#fff;color:var(--ink)}
+body{background:#fff}
+body::before,body::after{display:none!important}
+.app{background:#fff}
+.teamCard{background:#fff;border:2px solid #dfe5ec;backdrop-filter:none;box-shadow:0 7px 20px rgba(31,42,60,.08)}
+.teamCard.blue{border-color:#b9ddf7}.teamCard.red{border-color:#f4c5c9}
+.teamCard.blue.active{box-shadow:0 0 0 3px rgba(71,183,255,.22),0 7px 20px rgba(31,42,60,.08)}
+.teamCard.red.active{box-shadow:0 0 0 3px rgba(255,109,109,.22),0 7px 20px rgba(31,42,60,.08)}
+.blue .score{color:#1478bb}.red .score{color:#c83f4b}
+.centerLogo small{color:#65758b}
+.questionPanel{background:#fff;border:2px solid #e1e6ed;box-shadow:0 8px 24px rgba(31,42,60,.08)}
+.pill{border:1px solid #d8dee8;background:#f7f9fc;color:#334155}
+.question{color:#172033;text-shadow:none}
+.feedback{color:#8a5a00}
+.helpPrompt{margin-top:6px;color:#64748b;font-size:12px;font-weight:750}
+.helpText{display:none;max-width:980px;margin:10px auto 0;padding:10px 13px;border-radius:14px;background:#fffbe8;border:1px solid #ead78d;color:#3f3a21;font-size:14px;line-height:1.55;text-align:left;min-height:0}
+.helpText.show{display:block}
+.helpText .viLine{font-weight:850;color:#243b62}.helpText .tipLine{margin-top:4px;color:#61552e}
+.stage{background:#fff;border:2px solid #dfe5ec;box-shadow:inset 0 0 0 1px #f7f8fa,0 10px 28px rgba(31,42,60,.08)}
+.stage::before,.stage::after{display:none}
+.answerLabel{background:rgba(255,255,255,.94);border:2px solid rgba(32,45,60,.58);color:#142033;text-shadow:none;box-shadow:0 4px 12px rgba(31,42,60,.12)}
+.fruitName{background:rgba(255,255,255,.94);border:1px solid #cbd5e1;color:#26364b;text-shadow:none;box-shadow:0 2px 8px rgba(31,42,60,.1)}
+.indexTag{background:#172033;color:#fff}
+.dockLabel{color:#25344a;text-shadow:none;background:rgba(255,255,255,.9);border-radius:999px;padding:2px 6px}
+.controls{background:#fff}
+.btn,.select{border:1px solid #cfd7e3;background:#fff;color:#26364b;box-shadow:0 2px 7px rgba(31,42,60,.05)}
+.btn:hover{background:#f5f8fc}.btn.primary{background:#267fc0;color:#fff;border-color:#267fc0}.btn.help{background:#fff6cc;border-color:#dfc45b;color:#5b4700}.btn.music.on{box-shadow:0 0 0 2px rgba(31,153,84,.18);color:#146b3b}
+.startOverlay{background:rgba(255,255,255,.94);backdrop-filter:blur(4px)}
+.startCard{background:#fff;border:2px solid #dfe5ec;color:#172033;box-shadow:0 18px 55px rgba(31,42,60,.14)}
+.startCard p{color:#53647a}.mini{color:#66768b}
+.roundEnd{background:rgba(255,255,255,.94)}
+
+
+/* v3 · 20-Fragen-Modus + Teamnamen/Mitglieder + Ehrenwand */
+.teamMembersMini{font-size:11px;color:#66768b;font-weight:750;max-width:330px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.teamCard.right .teamMembersMini{text-align:right}
+.startCard.setupCard{max-width:920px;width:min(920px,calc(100% - 24px));text-align:left}
+.startCard.setupCard>h1,.startCard.setupCard>p,.startCard.setupCard>.mini{text-align:center}
+.teamSetup{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+.teamSetupCard{border:2px solid #dfe5ec;border-radius:18px;padding:14px;background:#fbfcfe}
+.teamSetupCard.blueSetup{border-color:#b9ddf7}.teamSetupCard.redSetup{border-color:#f4c5c9}
+.teamSetupCard h3{margin:0 0 10px;font-size:19px}.teamSetupCard label{display:block;font-size:12px;font-weight:900;color:#42526a;margin-top:9px}
+.teamSetupCard input,.teamSetupCard textarea{width:100%;margin-top:5px;border:1px solid #cfd7e3;border-radius:11px;padding:9px 10px;background:#fff;color:#172033;font:inherit;outline:none}
+.teamSetupCard textarea{min-height:72px;resize:vertical}.teamSetupCard input:focus,.teamSetupCard textarea:focus{border-color:#5b9fd0;box-shadow:0 0 0 3px rgba(38,127,192,.12)}
+.setupHint{font-size:11px;color:#6b778b;margin-top:5px;line-height:1.4}.setupError{min-height:20px;text-align:center;color:#b42318;font-weight:900;font-size:13px;margin:4px 0}
+.fixedRound{font-weight:950;color:#31455f}
+.honorArea{margin:14px 0 16px;padding:16px;border:2px solid #efd57a;border-radius:20px;background:linear-gradient(180deg,#fffdf2,#fff8d8)}
+.honorTitle{font-size:20px;font-weight:1000;color:#785500;margin-bottom:8px}.honorTeam{font-size:18px;font-weight:1000;color:#27364b;margin:8px 0}
+.memberBadges{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px}.memberBadge{display:inline-flex;align-items:center;gap:5px;padding:7px 10px;border-radius:999px;background:#fff;border:1px solid #e0ca76;font-weight:900;color:#3d4653;box-shadow:0 2px 7px rgba(31,42,60,.06)}
+.resultActions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.secondaryStart{border:1px solid #cfd7e3;border-radius:14px;padding:10px 15px;background:#fff;color:#26364b;font-weight:950}
+.celebrationPiece{position:fixed;z-index:2000;pointer-events:none;font-size:22px;animation:celebrateFall 1.6s ease-in forwards}@keyframes celebrateFall{0%{transform:translateY(-30px) rotate(0);opacity:1}100%{transform:translateY(105vh) rotate(760deg);opacity:0}}
+@media(max-width:720px){.teamSetup{grid-template-columns:1fr}.startCard.setupCard{max-height:94vh;overflow:auto}.teamMembersMini{max-width:150px}}
+
+
+/* v10 · Startansicht: nur große Team-Eingabe, Spielkopf erst nach Start */
+.app.pregame{max-width:none;width:100%;height:100vh;min-height:100vh;padding:0;display:block;overflow:hidden}
+.app.pregame .topbar,.app.pregame .controls{display:none!important}
+.app.pregame .questionPanel{display:none!important}
+.app.pregame .stage{height:100vh;min-height:100vh;border:0;border-radius:0;box-shadow:none;background:#fff}
+.app.pregame .swordDock{display:none!important}
+.app.pregame .startOverlay{position:absolute;inset:0;background:#fff;backdrop-filter:none;padding:24px;overflow:auto}
+.app.pregame .startCard.setupCard{width:min(1120px,96vw);max-width:1120px;margin:auto;padding:34px 38px;border-radius:30px;box-shadow:0 18px 55px rgba(31,42,60,.13)}
+.app.pregame .startCard.setupCard h1{font-size:clamp(44px,5.4vw,74px);margin-bottom:24px}
+.app.pregame .teamSetup{gap:24px;margin:20px 0 24px}
+.app.pregame .teamSetupCard{padding:22px 24px;border-radius:22px}
+.app.pregame .teamSetupCard h3{font-size:clamp(24px,2.5vw,34px);margin-bottom:14px}
+.app.pregame .teamSetupCard label{font-size:16px;margin-top:14px}
+.app.pregame .teamSetupCard input,.app.pregame .teamSetupCard textarea{font-size:19px;padding:13px 14px;border-radius:13px}
+.app.pregame .teamSetupCard textarea{min-height:110px}
+.app.pregame .setupHint{font-size:13px;margin-top:8px}
+.app.pregame .bigStart{font-size:28px;padding:16px 42px;border-radius:20px}
+@media(max-width:720px){
+  .app.pregame{overflow:auto}
+  .app.pregame .stage{min-height:100vh;height:auto}
+  .app.pregame .startOverlay{position:relative;min-height:100vh;padding:14px}
+  .app.pregame .startCard.setupCard{width:100%;padding:24px 18px;max-height:none;overflow:visible}
+  .app.pregame .teamSetup{grid-template-columns:1fr;gap:14px}
+}
+
+</style>
+</head>
+<body>
+<div class="app pregame" id="app">
+  <div class="topbar">
+    <div class="teamCard blue" id="blueCard"><div class="teamIcon">🗡️</div><div><div class="teamName" id="blueTeamName">Team Blau</div><div class="teamMembersMini" id="blueTeamMembers">Mitglieder: —</div><div class="score" id="blueScore">0</div></div></div>
+    <div class="centerLogo"><b>🍉 OBST-NINJA 🍍</b><small>Lektion 13–18</small></div>
+    <div class="teamCard right red" id="redCard"><div><div class="teamName" id="redTeamName">Team Rot</div><div class="teamMembersMini" id="redTeamMembers">Mitglieder: —</div><div class="score" id="redScore">0</div></div><div class="teamIcon">🗡️</div></div>
+  </div>
+
+  <section class="questionPanel hidden" id="questionPanel">
+    <div class="question" id="question"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="helpText" id="helpText"></div>
+  </section>
+
+  <section class="stage" id="stage">
+    <div class="swordDock left"><button class="swordBtn blue active" id="blueSword" title="Team Blau wählen">🗡️</button><div class="dockLabel" id="blueDockLabel">Team Blau</div></div>
+    <div class="swordDock right"><button class="swordBtn red" id="redSword" title="Team Rot wählen">🗡️</button><div class="dockLabel" id="redDockLabel">Team Rot</div></div>
+
+    <div class="startOverlay" id="startOverlay">
+      <div class="startCard setupCard">
+        <h1>🍓 Obst-Ninja</h1>
+        <div class="teamSetup">
+          <div class="teamSetupCard blueSetup">
+            <h3>🔵 Team links</h3>
+            <label>Teamname<input id="blueNameInput" maxlength="28" value="Team Blau" placeholder="z. B. Die Adler"></label>
+            <label>Mitglieder<textarea id="blueMembersInput" placeholder="z. B. Lan, Minh, Huy"></textarea></label>
+            <div class="setupHint">Namen mit Komma oder neuer Zeile trennen.</div>
+          </div>
+          <div class="teamSetupCard redSetup">
+            <h3>🔴 Team rechts</h3>
+            <label>Teamname<input id="redNameInput" maxlength="28" value="Team Rot" placeholder="z. B. Die Tiger"></label>
+            <label>Mitglieder<textarea id="redMembersInput" placeholder="z. B. An, Mai, Nam"></textarea></label>
+            <div class="setupHint">Am Ende werden alle Mitglieder des Siegerteams einzeln geehrt.</div>
+          </div>
+        </div>
+        <div class="setupError" id="setupError"></div>
+        <div style="text-align:center"><button class="bigStart" id="startBtn">Starten</button></div>
+      </div>
+    </div>
+
+    <div class="roundEnd" id="roundEnd"><div class="startCard"><div class="winner" id="winnerText">Runde beendet!</div><p id="finalScore"></p><div class="honorArea" id="honorArea"></div><div class="resultActions"><button class="bigStart" id="againBtn">↻ Noch einmal</button><button class="secondaryStart" id="changeTeamsBtn">✏️ Teams ändern</button></div></div></div>
+  </section>
+
+  <div class="controls">
+    <span class="pill fixedRound">Lektion 13–18</span>
+    <button class="btn help" id="helpBtn">💡 Hinweis (VI)</button>
+    <button class="btn music on" id="musicBtn">🎵 Musik an</button>
+    <button class="btn" id="fullBtn">⛶ Vollbild</button>
+    <button class="btn" id="resetBtn">↻ Neu / Teams</button>
+  </div>
+</div>
+
+<script>
+const FRUITS=[
+  ['🍎','der Apfel'],['🍌','die Banane'],['🍊','die Orange'],['🥭','die Mango'],['🍉','die Wassermelone'],['🥝','die Kiwi'],['🍓','die Erdbeere'],['🍍','die Ananas'],['🍑','der Pfirsich'],['🍒','die Kirsche'],['🍇','die Weintraube'],['🍋','die Zitrone'],['🍐','die Birne'],['🥥','die Kokosnuss'],['🥑','die Avocado'],['🫐','die Blaubeere'],['🍏','der grüne Apfel'],['🍈','die Melone']
+];
+
+// Genau 20 sprachlich geprüfte Wiederholungsfragen aus Lektion 13–18.
+// Darunter 5 Wortgruppen-Aufgaben; jede enthält mindestens ein Nomen und ein Verb.
+const QUESTIONS=[
+  {
+    "l": 13,
+    "k": "Wortschatz",
+    "q": "Ich möchte Geld abheben. Wo ist die nächste ___?",
+    "o": [
+      "Bank",
+      "Post",
+      "Polizei",
+      "Hotel"
+    ],
+    "a": "Bank",
+    "vi": "Tôi muốn rút tiền. Ngân hàng gần nhất ở đâu?",
+    "h": "🏦 Zum Geldabheben geht man normalerweise zur Bank."
+  },
+  {
+    "l": 13,
+    "k": "Wortgruppe",
+    "q": "Nomen und Verben zum Thema „In der Stadt“: die Bank · die Post · das Hotel · suchen · fragen · ___",
+    "o": [
+      "die Polizei",
+      "der Meter",
+      "links",
+      "schnell"
+    ],
+    "a": "die Polizei",
+    "vi": "Danh từ và động từ về chủ đề „Trong thành phố“: ngân hàng · bưu điện · khách sạn · tìm · hỏi · ___",
+    "h": "🏙️ Gesucht ist noch ein Nomen, das klar zum Thema „In der Stadt“ gehört."
+  },
+  {
+    "l": 13,
+    "k": "Grammatik",
+    "q": "Das Hotel liegt zwischen ___ Bank und ___ Post.",
+    "o": [
+      "der / der",
+      "dem / der",
+      "der / dem",
+      "die / die"
+    ],
+    "a": "der / der",
+    "vi": "Khách sạn nằm giữa ___ ngân hàng và ___ bưu điện.",
+    "h": "📍 „die Bank“ und „die Post“ sind feminin. Im Dativ: der Bank, der Post."
+  },
+  {
+    "l": 14,
+    "k": "Wortschatz",
+    "q": "Welches Wort bedeutet „Zimmer zum Schlafen“?",
+    "o": [
+      "Schlafzimmer",
+      "Wohnzimmer",
+      "Arbeitszimmer",
+      "Kinderzimmer"
+    ],
+    "a": "Schlafzimmer",
+    "vi": "Từ nào có nghĩa là „phòng để ngủ“?",
+    "h": "🛏️ „Schlafzimmer“ bedeutet wörtlich: Zimmer zum Schlafen."
+  },
+  {
+    "l": 14,
+    "k": "Wortgruppe",
+    "q": "Nomen und Verben zum Thema „Wohnen“: das Schlafzimmer · die Küche · das Bad · wohnen · schlafen · ___",
+    "o": [
+      "das Wohnzimmer",
+      "der Bahnhof",
+      "schwimmen",
+      "morgen"
+    ],
+    "a": "das Wohnzimmer",
+    "vi": "Danh từ và động từ về chủ đề „Nhà ở“: phòng ngủ · nhà bếp · phòng tắm · ở/sống · ngủ · ___",
+    "h": "🏠 Gesucht ist noch ein Zimmer in einer Wohnung."
+  },
+  {
+    "l": 14,
+    "k": "Grammatik",
+    "q": "Das ist Maria. ___ Küche ist sehr hell.",
+    "o": [
+      "Ihre",
+      "Ihr",
+      "Seine",
+      "Seinen"
+    ],
+    "a": "Ihre",
+    "vi": "Đây là Maria. Nhà bếp của cô ấy rất sáng.",
+    "h": "👩 Maria = sie → ihr-. „die Küche“ → ihre Küche."
+  },
+  {
+    "l": 15,
+    "k": "Wortschatz",
+    "q": "Wo kann man viele Bücher ausleihen?",
+    "o": [
+      "Bibliothek",
+      "Reisebüro",
+      "Rathaus",
+      "Geschäft"
+    ],
+    "a": "Bibliothek",
+    "vi": "Có thể mượn nhiều sách ở đâu?",
+    "h": "📚 Gesucht ist der Ort, an dem man Bücher ausleihen kann."
+  },
+  {
+    "l": 15,
+    "k": "Grammatik",
+    "q": "Die Stadt gefällt ___. (ich)",
+    "o": [
+      "mir",
+      "mich",
+      "mein",
+      "ich"
+    ],
+    "a": "mir",
+    "vi": "Tôi thích thành phố này. Điền đại từ phù hợp với „ich“.",
+    "h": "❤️ „gefallen“ braucht den Dativ: ich → mir."
+  },
+  {
+    "l": 15,
+    "k": "Grammatik",
+    "q": "Wem gehört das Auto? – Es ___ der Chefin.",
+    "o": [
+      "gehört",
+      "gefällt",
+      "passt",
+      "fehlt"
+    ],
+    "a": "gehört",
+    "vi": "Chiếc ô tô thuộc về ai? – Nó ___ bà sếp.",
+    "h": "🔑 Nur „gehören“ bedeutet hier „thuộc về“ und steht mit Dativ."
+  },
+  {
+    "l": 16,
+    "k": "Wortschatz",
+    "q": "Wir können nicht nach oben fahren. Der ___ ist kaputt.",
+    "o": [
+      "Aufzug",
+      "Fernseher",
+      "Föhn",
+      "Wecker"
+    ],
+    "a": "Aufzug",
+    "vi": "Chúng ta không thể đi lên trên. ___ bị hỏng.",
+    "h": "🛗 Gesucht ist etwas, das Personen nach oben und unten transportiert."
+  },
+  {
+    "l": 16,
+    "k": "Wortschatz",
+    "q": "Heute passt der Termin nicht, morgen aber schon. Wir müssen ihn ___.",
+    "o": [
+      "verschieben",
+      "absagen",
+      "vereinbaren",
+      "warten"
+    ],
+    "a": "verschieben",
+    "vi": "Hôm nay không thể hẹn, nhưng ngày mai thì được. Chúng ta phải ___ cuộc hẹn.",
+    "h": "📅 Der Termin bleibt bestehen, bekommt aber eine neue Zeit."
+  },
+  {
+    "l": 16,
+    "k": "Wortgruppe",
+    "q": "Nomen und Verben zum Thema „Hotel“: der Aufzug · die Dusche · der Fernseher · buchen · übernachten · ___",
+    "o": [
+      "der Föhn",
+      "die Kreuzung",
+      "schwimmen",
+      "gestern"
+    ],
+    "a": "der Föhn",
+    "vi": "Danh từ và động từ về chủ đề „Khách sạn“: thang máy · vòi sen · tivi · đặt phòng · lưu trú qua đêm · ___",
+    "h": "🏨 Gesucht ist noch ein typischer Gegenstand im Hotelzimmer."
+  },
+  {
+    "l": 16,
+    "k": "Grammatik",
+    "q": "Wir bleiben ___ zwei Wochen im Hotel.",
+    "o": [
+      "für",
+      "in",
+      "vor",
+      "nach"
+    ],
+    "a": "für",
+    "vi": "Chúng tôi ở khách sạn ___ hai tuần.",
+    "h": "⏳ Für eine Zeitdauer verwendet man „für“ + Akkusativ."
+  },
+  {
+    "l": 17,
+    "k": "Wortschatz",
+    "q": "Nina will Auto fahren. Dafür braucht sie einen ___.",
+    "o": [
+      "Führerschein",
+      "Ausbildung",
+      "Kreditkarte",
+      "Chance"
+    ],
+    "a": "Führerschein",
+    "vi": "Nina muốn lái ô tô. Để làm việc đó cô ấy cần một ___.",
+    "h": "🚘 Gesucht ist der Nachweis, den man zum Autofahren braucht."
+  },
+  {
+    "l": 17,
+    "k": "Grammatik",
+    "q": "Anna geht mit ___ Freund, aber ohne ___ Schwester ins Kino.",
+    "o": [
+      "ihrem / ihre",
+      "ihren / ihrer",
+      "ihrem / ihrer",
+      "ihren / ihre"
+    ],
+    "a": "ihrem / ihre",
+    "vi": "Anna đi xem phim cùng ___ bạn trai/bạn nam, nhưng không cùng ___ chị/em gái.",
+    "h": "🤝 mit + Dativ → ihrem Freund; ohne + Akkusativ → ihre Schwester."
+  },
+  {
+    "l": 17,
+    "k": "Grammatik",
+    "q": "Robert will Ingenieur ___.",
+    "o": [
+      "werden",
+      "wird",
+      "werde",
+      "wirst"
+    ],
+    "a": "werden",
+    "vi": "Robert muốn trở thành kỹ sư.",
+    "h": "➡️ Nach einem Modalverb steht der Infinitiv am Satzende."
+  },
+  {
+    "l": 18,
+    "k": "Wortgruppe",
+    "q": "Nomen und Verben zum Thema „Körper und Bewegung“: der Rücken · das Knie · der Arm · laufen · sich bewegen · ___",
+    "o": [
+      "der Kopf",
+      "der Termin",
+      "buchen",
+      "morgen"
+    ],
+    "a": "der Kopf",
+    "vi": "Danh từ và động từ về chủ đề „Cơ thể và vận động“: lưng · đầu gối · cánh tay · chạy · vận động · ___",
+    "h": "🧍 Gesucht ist noch ein Körperteil."
+  },
+  {
+    "l": 18,
+    "k": "Wortschatz",
+    "q": "Mein Sohn hat 39 Grad. Was hat er?",
+    "o": [
+      "Fieber",
+      "Husten",
+      "Schnupfen",
+      "Bauchschmerzen"
+    ],
+    "a": "Fieber",
+    "vi": "Con trai tôi sốt 39 độ. Anh ấy bị gì?",
+    "h": "🌡️ 39 Grad Körpertemperatur bedeutet Fieber."
+  },
+  {
+    "l": 18,
+    "k": "Wortgruppe",
+    "q": "Beschwerden und passende Verben: das Fieber · der Husten · Bauchschmerzen · husten · wehtun · ___",
+    "o": [
+      "Halsschmerzen",
+      "die Tablette",
+      "das Rezept",
+      "die Salbe"
+    ],
+    "a": "Halsschmerzen",
+    "vi": "Triệu chứng và động từ phù hợp: sốt · ho · đau bụng · ho · đau/nhức · ___",
+    "h": "🤒 Gesucht ist noch eine Beschwerde; die anderen drei Antworten sind Mittel oder Dinge rund um die Behandlung."
+  },
+  {
+    "l": 18,
+    "k": "Grammatik",
+    "q": "Welche Form ist der höfliche Imperativ mit „Sie“?",
+    "o": [
+      "Bleiben Sie zu Hause!",
+      "Bleibt Sie zu Hause!",
+      "Sie bleiben zu Hause!",
+      "Bleiben zu Hause Sie!"
+    ],
+    "a": "Bleiben Sie zu Hause!",
+    "vi": "Câu nào là mệnh lệnh lịch sự với „Sie“?",
+    "h": "💡 Imperativ mit Sie = Verb + Sie + ..."
+  }
+];
+
+const el=id=>document.getElementById(id);
+const setText=(id,text)=>{const n=el(id);if(n)n.textContent=text};
+const state={blue:0,red:0,active:'blue',current:null,queue:[],qNo:0,locked:false,running:false,music:true,musicTimer:null,audio:null,master:null,lastPointer:null,dragging:false,helpOpen:false,teamSetupReady:false,teams:{blue:{name:'Team Blau',members:[]},red:{name:'Team Rot',members:[]}}};
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function makeQueue(){state.queue=shuffle([...QUESTIONS])}
+function setActive(team){state.active=team;el('blueSword').classList.toggle('active',team==='blue');el('redSword').classList.toggle('active',team==='red');el('blueCard').classList.toggle('active',team==='blue');el('redCard').classList.toggle('active',team==='red')}
+function parseMembers(raw){return (raw||'').split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean)}
+function applyTeamSetup(){
+  const blueName=el('blueNameInput').value.trim();const redName=el('redNameInput').value.trim();
+  const blueMembers=parseMembers(el('blueMembersInput').value);const redMembers=parseMembers(el('redMembersInput').value);
+  if(!blueName||!redName){el('setupError').textContent='Bitte gebt beiden Teams einen Namen.';return false}
+  if(!blueMembers.length||!redMembers.length){el('setupError').textContent='Bitte tragt für beide Teams mindestens ein Mitglied ein.';return false}
+  state.teams.blue={name:blueName,members:blueMembers};state.teams.red={name:redName,members:redMembers};state.teamSetupReady=true;el('setupError').textContent='';updateTeamLabels();return true
+}
+function updateTeamLabels(){
+  el('blueTeamName').textContent=state.teams.blue.name;el('redTeamName').textContent=state.teams.red.name;
+  el('blueTeamMembers').textContent='Mitglieder: '+(state.teams.blue.members.join(', ')||'—');el('redTeamMembers').textContent='Mitglieder: '+(state.teams.red.members.join(', ')||'—');
+  el('blueDockLabel').textContent=state.teams.blue.name;el('redDockLabel').textContent=state.teams.red.name;
+  el('blueSword').title=state.teams.blue.name+' wählen';el('redSword').title=state.teams.red.name+' wählen';
+}
+function updateScore(){el('blueScore').textContent=state.blue;el('redScore').textContent=state.red;setText('helpPill','💡 Hinweis (VI)')}
+function clearFruits(){el('stage').querySelectorAll('.fruitSlot').forEach(n=>n.remove())}
+
+const positions=[[20,29],[78,29],[34,67],[66,66]];
+function renderQuestion(){
+  if(!state.running)return;
+  if(!state.queue.length){endRound();return}
+  clearFruits();state.locked=false;state.qNo++;
+  state.current=state.queue.shift();
+  setText('lessonPill','Lektion '+state.current.l);
+  setText('typePill',state.current.k);
+  setText('progressPill',`Frage ${state.qNo}/20`);
+  el('question').textContent=state.current.q;el('question').classList.toggle('wordgroup',state.current.k==='Wortgruppe');el('feedback').textContent='';state.helpOpen=false;el('helpText').classList.remove('show');el('helpText').innerHTML='';
+  const fruits=shuffle([...FRUITS]).slice(0,4);
+  const options=shuffle([...state.current.o]);
+  options.forEach((option,i)=>spawnFruit(option,i,fruits[i]));
+}
+
+function spawnFruit(option,i,fruitData){
+  const slot=document.createElement('div');slot.className='fruitSlot';slot.style.left=positions[i][0]+'%';slot.style.top=positions[i][1]+'%';
+  slot.style.setProperty('--dur',(3.5+Math.random()*2.6)+'s');slot.style.setProperty('--delay',(-Math.random()*2)+'s');
+  slot.style.setProperty('--dx1',(-14+Math.random()*18)+'px');slot.style.setProperty('--dx2',(-8+Math.random()*26)+'px');slot.style.setProperty('--dy1',(-4+Math.random()*12)+'px');slot.style.setProperty('--dy2',(-28+Math.random()*16)+'px');slot.style.setProperty('--r1',(-7+Math.random()*6)+'deg');slot.style.setProperty('--r2',(2+Math.random()*8)+'deg');
+  const b=document.createElement('button');b.className='fruit';b.dataset.option=option;b.dataset.index=i;
+  b.innerHTML=`<span class="fruitEmoji">${fruitData[0]}</span><span class="indexTag">${i+1}</span><span class="answerLabel">${escapeHtml(option)}</span><span class="fruitName">${fruitData[1]}</span>`;
+  b.addEventListener('click',ev=>sliceFruit(b,state.active,ev.clientX,ev.clientY));slot.appendChild(b);el('stage').appendChild(slot);
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]))}
+
+function sliceByIndex(index,team){const b=[...el('stage').querySelectorAll('.fruit')].find(x=>Number(x.dataset.index)===index&&!x.classList.contains('disabled'));if(!b)return;const r=b.getBoundingClientRect();sliceFruit(b,team,r.left+r.width/2,r.top+r.height/2)}
+function sliceFruit(btn,team,x,y){
+  if(!state.running||state.locked||btn.classList.contains('disabled'))return;
+  setActive(team);btn.classList.add('disabled');drawSlash(x,y,team);playSliceSound(team);
+  const correct=btn.dataset.option===state.current.a;
+  juice(x,y,correct?team:'wrong');
+  if(correct){
+    state.locked=true;btn.classList.add('cut');state[team]++;updateScore();
+    el('feedback').textContent=`✅ Richtig! +1 Punkt für ${state.teams[team].name}!`;
+    playCorrectSound();setTimeout(renderQuestion,850);
+  }else{
+    btn.classList.add('wrong');el('feedback').textContent=`❌ Falsch – weiter schneiden!`;
+    playWrongSound();
+  }
+}
+
+function drawSlash(x,y,team){const s=document.createElement('i');s.className='slash';s.style.background=team==='blue'?'#70d0ff':'#ff7f89';s.style.color=team==='blue'?'#70d0ff':'#ff7f89';const angle=(-35+Math.random()*70)*Math.PI/180;const len=120+Math.random()*80;s.style.width=len+'px';s.style.left=(x-Math.cos(angle)*len/2)+'px';s.style.top=(y-Math.sin(angle)*len/2)+'px';s.style.transform=`rotate(${angle}rad)`;document.body.appendChild(s);setTimeout(()=>s.remove(),450)}
+function juice(x,y,type){const colors=type==='blue'?['#8bdcff','#d8f5ff','#5cb8ff']:type==='red'?['#ff9097','#ffd6d8','#ff5d68']:['#ffd04b','#ff8a45','#a8e05f'];for(let i=0;i<14;i++){const p=document.createElement('i');p.className='splat';p.style.left=x+'px';p.style.top=y+'px';p.style.background=colors[i%colors.length];const a=Math.random()*Math.PI*2,d=35+Math.random()*105;p.style.setProperty('--sx',Math.cos(a)*d+'px');p.style.setProperty('--sy',Math.sin(a)*d+'px');document.body.appendChild(p);setTimeout(()=>p.remove(),700)}}
+
+function useHelp(){
+  if(!state.running||state.locked||!state.current)return;
+  state.helpOpen=!state.helpOpen;
+  const box=el('helpText');
+  if(!state.helpOpen){box.classList.remove('show');box.innerHTML='';return;}
+  box.innerHTML=`<div class="viLine">🇻🇳 Dịch đề bài: ${escapeHtml(state.current.vi)}</div><div class="tipLine">💡 Tipp: ${escapeHtml(state.current.h)}</div>`;
+  box.classList.add('show');
+  playHelpSound();
+}
+
+function startGame(resetScores=true){
+  if(!state.teamSetupReady&&!applyTeamSetup())return;
+  el('app').classList.remove('pregame');
+  if(resetScores){state.blue=0;state.red=0;state.qNo=0}
+  makeQueue();updateScore();state.running=true;el('questionPanel').classList.remove('hidden');el('startOverlay').classList.add('hidden');el('roundEnd').classList.remove('show');setActive('blue');startAudio();renderQuestion();
+}
+function resetGame(showSetup=true){
+  clearFruits();state.running=false;state.locked=false;state.qNo=0;state.blue=0;state.red=0;updateScore();
+  el('question').textContent='';el('question').classList.remove('wordgroup');el('feedback').textContent='';el('helpText').classList.remove('show');el('helpText').innerHTML='';el('questionPanel').classList.add('hidden');setText('lessonPill','Lektion 13–18');setText('typePill','Wortschatz & Grammatik');setText('progressPill','Frage 0/20');el('roundEnd').classList.remove('show');
+  if(showSetup){state.teamSetupReady=false;el('app').classList.add('pregame');el('startOverlay').classList.remove('hidden')}
+}
+function honorBlock(teamKey){
+  const t=state.teams[teamKey];const badges=t.members.map(n=>`<span class="memberBadge">⭐ ${escapeHtml(n)}</span>`).join('');
+  return `<div class="honorTeam">🏆 ${escapeHtml(t.name)}</div><div>Alle Mitglieder werden geehrt:</div><div class="memberBadges">${badges}</div>`;
+}
+function celebrateWinner(){const icons=['🎉','⭐','🏆','🍓','🍍','🍉'];for(let i=0;i<42;i++){const p=document.createElement('span');p.className='celebrationPiece';p.textContent=icons[i%icons.length];p.style.left=(Math.random()*100)+'vw';p.style.top=(-20-Math.random()*180)+'px';p.style.animationDelay=(Math.random()*.6)+'s';p.style.animationDuration=(1.2+Math.random()*1.2)+'s';document.body.appendChild(p);setTimeout(()=>p.remove(),2600)}}
+function endRound(){
+  state.running=false;clearFruits();const b=state.blue,r=state.red;let w='',honor='';
+  if(b>r){w=`🏆 ${state.teams.blue.name} gewinnt!`;honor=honorBlock('blue')}
+  else if(r>b){w=`🏆 ${state.teams.red.name} gewinnt!`;honor=honorBlock('red')}
+  else{w='🤝 Unentschieden – gemeinsamer Sieg!';honor=honorBlock('blue')+honorBlock('red')}
+  el('winnerText').textContent=w;el('finalScore').innerHTML=`${escapeHtml(state.teams.blue.name)} <b>${b}</b> : <b>${r}</b> ${escapeHtml(state.teams.red.name)}`;
+  el('honorArea').innerHTML=`<div class="honorTitle">🌟 Ehrenwand der Klasse</div>${honor}`;el('roundEnd').classList.add('show');playWinSound();celebrateWinner();
+}
+
+// Web Audio: kleine instrumentale Hintergrundmusik + Schnittgeräusche, komplett ohne externe Datei.
+function audioCtx(){if(!state.audio){state.audio=new (window.AudioContext||window.webkitAudioContext)();state.master=state.audio.createGain();state.master.gain.value=.22;state.master.connect(state.audio.destination)}return state.audio}
+function tone(freq,dur=0.15,vol=.16,type='sine',when=0){const a=audioCtx(),o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(0,a.currentTime+when);g.gain.linearRampToValueAtTime(vol,a.currentTime+when+.012);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+when+dur);o.connect(g);g.connect(state.master);o.start(a.currentTime+when);o.stop(a.currentTime+when+dur+.03)}
+function noise(dur=.12,vol=.08){const a=audioCtx(),buf=a.createBuffer(1,a.sampleRate*dur,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=buf;f.type='highpass';f.frequency.value=900;g.gain.value=vol;s.connect(f);f.connect(g);g.connect(state.master);s.start()}
+function playSliceSound(team){noise(.11,.13);tone(team==='blue'?820:740,.09,.1,'triangle');tone(team==='blue'?1240:1120,.08,.06,'sine',.035)}
+function playCorrectSound(){tone(523,.16,.13,'triangle');tone(659,.16,.12,'triangle',.08);tone(784,.28,.13,'triangle',.16)}
+function playWrongSound(){tone(190,.14,.12,'sawtooth');tone(145,.20,.09,'sawtooth',.08)}
+function playHelpSound(){tone(659,.12,.08,'sine');tone(880,.18,.09,'sine',.09)}
+function playWinSound(){[523,659,784,1047].forEach((f,i)=>tone(f,.33,.12,'triangle',i*.13))}
+function musicBar(){if(!state.music||!state.running)return;const notes=[261.63,329.63,392,523.25,392,329.63,293.66,349.23,440,587.33,440,349.23];notes.forEach((f,i)=>tone(f,.18,.035,i%3===0?'triangle':'sine',i*.19));tone(130.81,.35,.03,'sine',0);tone(146.83,.35,.03,'sine',1.14);state.musicTimer=setTimeout(musicBar,2400)}
+function startAudio(){const a=audioCtx();a.resume();if(state.music){clearTimeout(state.musicTimer);musicBar()}}
+function toggleMusic(){state.music=!state.music;el('musicBtn').classList.toggle('on',state.music);el('musicBtn').textContent=state.music?'🎵 Musik an':'🔇 Musik aus';if(state.music&&state.running){startAudio()}else clearTimeout(state.musicTimer)}
+
+
+el('startBtn').onclick=()=>{state.teamSetupReady=false;startGame(true)};el('againBtn').onclick=()=>{state.teamSetupReady=true;startGame(true)};el('changeTeamsBtn').onclick=()=>resetGame(true);el('resetBtn').onclick=()=>resetGame(true);el('helpBtn').onclick=useHelp;el('musicBtn').onclick=toggleMusic;
+el('blueSword').onclick=()=>setActive('blue');el('redSword').onclick=()=>setActive('red');
+el('fullBtn').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()};
+
+
+// Schwertspur mit Maus/Finger: gedrückt halten und wirklich durch eine Frucht wischen.
+el('stage').addEventListener('pointerdown',e=>{
+  if(!state.running)return;state.dragging=true;state.lastPointer={x:e.clientX,y:e.clientY};
+  const fruit=e.target.closest?.('.fruit');if(fruit)sliceFruit(fruit,state.active,e.clientX,e.clientY);
+});
+el('stage').addEventListener('pointermove',e=>{
+  if(!state.running)return;const p=state.lastPointer;if(p){const dx=e.clientX-p.x,dy=e.clientY-p.y,d=Math.hypot(dx,dy);if(d>12){const s=document.createElement('i');s.className='slash';s.style.height='3px';s.style.width=d+'px';s.style.left=p.x+'px';s.style.top=p.y+'px';s.style.background=state.active==='blue'?'rgba(112,208,255,.55)':'rgba(255,127,137,.55)';s.style.color=state.active==='blue'?'#70d0ff':'#ff7f89';s.style.transform=`rotate(${Math.atan2(dy,dx)}rad)`;document.body.appendChild(s);setTimeout(()=>s.remove(),300)}}
+  state.lastPointer={x:e.clientX,y:e.clientY};
+  if(state.dragging){const hit=document.elementFromPoint(e.clientX,e.clientY)?.closest?.('.fruit');if(hit)sliceFruit(hit,state.active,e.clientX,e.clientY)}
+});
+['pointerup','pointercancel','pointerleave'].forEach(type=>el('stage').addEventListener(type,()=>{state.dragging=false;state.lastPointer=null}));
+
+updateScore();updateTeamLabels();setActive('blue');
+</script>
+</body>
+</html>
